@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Rungta R1 | Event Scheduling System</title>
+
+    <!-- CSS -->
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='style.css') }}">
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+
+<body>
+
+<!-- HEADER -->
+<header class="header">
+
+    <div class="college-name">
+        <h2><i class="fa-solid fa-calendar-days"></i> RUNGTA R1</h2>
+        <p>College Event Scheduling System</p>
+    </div>
+
+    <nav>
+        <a href="/"><i class="fa-solid fa-house"></i> Dashboard</a>
+        <a href="#add-event"><i class="fa-solid fa-calendar-plus"></i> Add Event</a>
+        <a href="#event-list"><i class="fa-solid fa-calendar-week"></i> Event Schedule</a>
+    </nav>
+
+</header>
+
+
+<main class="container">
+
+    <!-- WELCOME SECTION -->
+    <section class="welcome">
+
+        <div>
+            <h1>Welcome to Rungta R1!</h1>
+            <p>Plan • Organize • Celebrate College Events</p>
+        </div>
+
+        <i class="fa-solid fa-calendar-check welcome-icon"></i>
+
+    </section>
+
+
+    <!-- DASHBOARD CARDS -->
+    <section class="stats">
+
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fa-solid fa-calendar-days"></i>
+            </div>
+            <div>
+                <h3>Total Events</h3>
+                <h2>{{ events|length }}</h2>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fa-solid fa-star"></i>
+            </div>
+            <div>
+                <h3>Upcoming Events</h3>
+                <h2>{{ upcoming_count }}</h2>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fa-solid fa-circle-check"></i>
+            </div>
+            <div>
+                <h3>Completed Events</h3>
+                <h2>{{ completed_count }}</h2>
+            </div>
+        </div>
+
+    </section>
+
+
+    <!-- FLASH MESSAGES -->
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for message in messages %}
+                <div class="message">
+                    <i class="fa-solid fa-circle-info"></i>
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+
+    <!-- ADD EVENT -->
+    <section class="form-section" id="add-event">
+
+        <h2>
+            <i class="fa-solid fa-circle-plus"></i>
+            Add New Event
+        </h2>
+
+        <form action="/add" method="POST">
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label>Event Name</label>
+                    <input type="text"
+                    name="name"
+                    placeholder="Enter event name"
+                    required>
+                </div>
+
+                <div class="form-group">
+                    <label>Event Date</label>
+                    <input type="date"
+                    name="date"
+                    required>
+                </div>
+
+                <div class="form-group">
+                    <label>Event Time</label>
+                    <input type="time"
+                    name="time"
+                    required>
+                </div>
+
+                <div class="form-group">
+                    <label>Event Venue</label>
+                    <input type="text"
+                    name="venue"
+                    placeholder="Enter event venue"
+                    required>
+                </div>
+
+            </div>
+
+            <button type="submit" class="add-btn">
+                <i class="fa-solid fa-paper-plane"></i>
+                Add Event
+            </button>
+
+        </form>
+
+    </section>
+
+
+    <!-- SEARCH EVENTS -->
+    <section class="search-section">
+
+        <h2>
+            <i class="fa-solid fa-magnifying-glass"></i>
+            Search Events
+        </h2>
+
+        <form action="/search" method="GET">
+
+            <input type="text"
+            name="keyword"
+            value="{{ keyword }}"
+            placeholder="Search by event name or venue...">
+
+            <button type="submit" class="search-btn">
+                <i class="fa-solid fa-search"></i>
+                Search
+            </button>
+
+            <a href="/" class="reset-btn">
+                <i class="fa-solid fa-rotate-right"></i>
+                Reset
+            </a>
+
+        </form>
+
+    </section>
+
+
+    <!-- EVENT TABLE -->
+    <section class="event-section" id="event-list">
+
+        <h2>
+            <i class="fa-solid fa-calendar-check"></i>
+            Scheduled Events
+        </h2>
+
+        <div class="table-container">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Event Name</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Venue</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for event in events %}
+
+                    <tr>
+
+                        <td>{{ loop.index }}</td>
+                        <td>{{ event.name }}</td>
+                        <td>{{ event.date }}</td>
+                        <td>{{ event.time }}</td>
+                        <td>{{ event.venue }}</td>
+
+                        <td>
+                            <span class="status {{ event.status|lower }}">
+                                {% if event.status == 'Upcoming' %}
+                                    <i class="fa-solid fa-clock"></i>
+                                {% else %}
+                                    <i class="fa-solid fa-check-circle"></i>
+                                {% endif %}
+                                {{ event.status }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <a href="/delete/{{ event.id }}"
+                            class="delete-btn">
+                                <i class="fa-solid fa-trash"></i>
+                                Delete
+                            </a>
+                        </td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="7" class="empty">
+                            <i class="fa-solid fa-calendar-xmark"></i>
+                            No events scheduled yet.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        <!-- UNDO BUTTON -->
+        <form action="/undo" method="POST">
+
+            <button type="submit" class="undo-btn">
+                <i class="fa-solid fa-rotate-left"></i>
+                Undo Last Delete
+            </button>
+
+        </form>
+
+    </section>
+
+</main>
+
+
+<!-- FOOTER -->
+<footer>
+    <p>
+        © 2026 Rungta R1 |
+        <i class="fa-solid fa-heart"></i>
+        College Event Scheduling System
+    </p>
+</footer>
+
+</body>
+</html>
